@@ -181,7 +181,12 @@ module.exports = function (Twig) {
             type: Twig.expression.type.comma,
             // Match a comma
             regex: /^,/,
-            next: Twig.expression.set.expressions.concat([Twig.expression.type.array.end, Twig.expression.type.object.end]),
+            // A trailing comma is allowed before `]`, `}` and `)` (argument lists, as in Twig PHP).
+            next: Twig.expression.set.expressions.concat([
+                Twig.expression.type.array.end,
+                Twig.expression.type.object.end,
+                Twig.expression.type.parameter.end
+            ]),
             compile(token, stack, output) {
                 let i = stack.length - 1;
                 let stackToken;
@@ -522,6 +527,11 @@ module.exports = function (Twig) {
                 while (stack.length > 0 && stackToken.type !== Twig.expression.type.parameter.start) {
                     output.push(stackToken);
                     stackToken = stack.pop();
+                }
+
+                // No parameter.start on the stack: a stray ")" or a group such as "(1,)".
+                if (!stackToken || stackToken.type !== Twig.expression.type.parameter.start) {
+                    throw new Twig.Error('Unexpected ")"');
                 }
 
                 // Move contents of parens into preceding filter

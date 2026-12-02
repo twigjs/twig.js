@@ -549,4 +549,73 @@ describe('Twig.js Expressions ->', function () {
             output.should.equal('ok!');
         });
     });
+
+    describe('trailing comma in argument lists ->', function () {
+        it('should allow a trailing comma in a function call', function () {
+            twig({data: '{{ max(1,2,) }}'}).render().should.equal('2');
+        });
+
+        it('should allow a trailing comma before a filter on a function call', function () {
+            twig({data: '{{ range(1,3,)|join }}'}).render().should.equal('123');
+        });
+
+        it('should allow a trailing comma in filter arguments', function () {
+            twig({data: '{{ \'a,b\'|split(\',\',)|join(\'-\') }}'}).render().should.equal('a-b');
+        });
+
+        it('should allow a trailing comma in a multi-line filter argument list', function () {
+            const data = '{% set motifs = motifs|merge(\n' +
+                '    [\n' +
+                '        {id: \'blabla\'},\n' +
+                '    ],\n' +
+                ') %}{{ motifs|length }}';
+
+            twig({data}).render({motifs: [{id: 'a'}]}).should.equal('2');
+        });
+
+        it('should allow a trailing comma in a macro call', function () {
+            const data = '{% macro m(a, b) %}{{ a }}{{ b }}{% endmacro %}' +
+                '{% import _self as s %}{{ s.m(1, 2,) }}';
+
+            twig({data}).render().should.equal('12');
+        });
+
+        it('should allow a trailing comma in a test argument list', function () {
+            twig({data: '{{ 6 is divisible by(3,) ? \'y\' : \'n\' }}'}).render().should.equal('y');
+        });
+
+        it('should allow a trailing comma in a method call', function () {
+            twig({data: '{{ obj.fn(1,) }}'}).render({
+                obj: {
+                    fn(a) {
+                        return a;
+                    }
+                }
+            }).should.equal('1');
+        });
+
+        it('should reject a trailing comma in a parenthesised group', function () {
+            (function () {
+                twig({data: '{{ (1,) }}', rethrow: true}).render();
+            }).should.throw(Twig.Error);
+        });
+
+        it('should reject a double comma in an argument list', function () {
+            (function () {
+                twig({data: '{{ max(1,,2) }}', rethrow: true}).render();
+            }).should.throw(Twig.Error);
+        });
+
+        it('should reject a leading comma in an argument list', function () {
+            (function () {
+                twig({data: '{{ max(,) }}', rethrow: true}).render();
+            }).should.throw(Twig.Error);
+        });
+
+        it('should reject a comma group inside an argument list', function () {
+            (function () {
+                twig({data: '{{ max((1,2)) }}', rethrow: true}).render();
+            }).should.throw('Unexpected ")"');
+        });
+    });
 });
