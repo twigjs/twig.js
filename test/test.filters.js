@@ -255,6 +255,24 @@ describe('Twig.js Filters ->', function () {
             testTemplate.render({var: {}}).should.equal('Empty Key');
         });
 
+        it('should provide a default value for an empty array, an empty hash and false', function () {
+            const testTemplate = twig({data: '{{ var|default("Empty") }}'});
+            testTemplate.render({var: []}).should.equal('Empty');
+            testTemplate.render({var: {}}).should.equal('Empty');
+            testTemplate.render({var: false}).should.equal('Empty');
+
+            twig({data: '{{ []|default("Empty") }}'}).render().should.equal('Empty');
+            twig({data: '{{ {}|default("Empty") }}'}).render().should.equal('Empty');
+            twig({data: '{% for i in var|default(["a"]) %}{{ i }}{% endfor %}'}).render({var: []}).should.equal('a');
+        });
+
+        it('should not provide the default value for 0, "0" or a whitespace string', function () {
+            const testTemplate = twig({data: '{{ var|default("Empty") }}'});
+            testTemplate.render({var: 0}).should.equal('0');
+            testTemplate.render({var: '0'}).should.equal('0');
+            testTemplate.render({var: ' '}).should.equal(' ');
+        });
+
         it('should provide a default value of \'\' if no parameters are passed and a default key is not defined', function () {
             const testTemplate = twig({data: '{{ var|default }}'});
             testTemplate.render().should.equal('');

@@ -211,7 +211,9 @@ module.exports = function (Twig) {
                 throw new Twig.Error('default filter expects one argument');
             }
 
-            if (value === undefined || value === null || value === '') {
+            // Like Twig, fall back for every value the `empty` test accepts:
+            // null, an empty string, an empty array or hash and false
+            if (Twig.tests.empty(value)) {
                 if (params === undefined) {
                     return '';
                 }
