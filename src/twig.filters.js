@@ -8,6 +8,12 @@ module.exports = function (Twig) {
         return obj !== undefined && obj !== null && clas === type;
     }
 
+    // Percent-encode like PHP's rawurlencode (RFC 3986): encodeURIComponent
+    // leaves ! ' ( ) * unencoded, so encode those as well.
+    function rawUrlEncode(value) {
+        return encodeURIComponent(value).replace(/[!'()*]/g, char => '%' + char.charCodeAt(0).toString(16).toUpperCase());
+    }
+
     Twig.filters = {
         // String Filters
         upper(value) {
@@ -162,7 +168,7 @@ module.exports = function (Twig) {
                         result.push(
                             (Twig.lib.is('Object', resultValue) || Array.isArray(resultValue)) ?
                                 serialize(resultValue, resultKey) :
-                                encodeURIComponent(resultKey) + '=' + encodeURIComponent(resultValue)
+                                rawUrlEncode(resultKey) + '=' + rawUrlEncode(resultValue)
                         );
                     });
 
@@ -172,9 +178,7 @@ module.exports = function (Twig) {
                 return serialize(value);
             }
 
-            let result = encodeURIComponent(value);
-            result = result.replace('\'', '%27');
-            return result;
+            return rawUrlEncode(value);
         },
         join(value, params) {
             if (value === undefined || value === null) {
