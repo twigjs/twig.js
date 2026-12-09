@@ -22,6 +22,14 @@ describe('Twig.js Filters ->', function () {
             const testTemplate = twig({data: '{{ foo|url_encode() }}'});
             testTemplate.render(data).should.equal('%3Cfoo%3E%20%5C%26%22%27.%2C-_%3F%2F%C4%B6%C3%A4%E2%82%AC%E5%8F%B0%E5%8C%97%5B%5D%7B%7D%09%0D%0A%08%C2%80');
         });
+        it('should encode the characters RFC 3986 reserves, like rawurlencode', function () {
+            const testTemplate = twig({data: '{{ "it\'s Bob\'s (a)*test!~"|url_encode }}'});
+            testTemplate.render().should.equal('it%27s%20Bob%27s%20%28a%29%2Atest%21~');
+        });
+        it('should encode the characters RFC 3986 reserves in objects', function () {
+            const testTemplate = twig({data: '{{ ({ "k(1)": "it\'s a!*", n: { "x\'": "(y)" } })|url_encode }}'});
+            testTemplate.render().should.equal('k%281%29=it%27s%20a%21%2A&amp;n%5Bx%27%5D=%28y%29');
+        });
         it('should encode objects to url', function () {
             const testTemplate = twig({data: '{{ ({ a: "customer@example.com", b: { c: 123, d: [1, 2, 3] } })|url_encode }}'});
             testTemplate.render().should.equal('a=customer%40example.com&amp;b%5Bc%5D=123&amp;b%5Bd%5D%5B0%5D=1&amp;b%5Bd%5D%5B1%5D=2&amp;b%5Bd%5D%5B2%5D=3');
@@ -502,6 +510,11 @@ describe('Twig.js Filters ->', function () {
 
             testTemplate = twig({data: 'html_attr: {{ foo|escape("html_attr") }}'});
             testTemplate.render(data).should.equal('html_attr: &lt;foo&gt;&#x20;&#x5C;&amp;&quot;&#x27;.,-_&#x3F;&#x2F;&#x0136;&#x00E4;&#x20AC;&#x53F0;&#x5317;&#x5B;&#x5D;&#x7B;&#x7D;&#x09;&#x0D;&#x0A;&#xFFFD;&#x0080;');
+        });
+
+        it('should encode the characters RFC 3986 reserves with the url strategy', function () {
+            const testTemplate = twig({data: '{{ "it\'s Bob\'s (a)*test!~"|escape("url") }}'});
+            testTemplate.render().should.equal('it%27s%20Bob%27s%20%28a%29%2Atest%21~');
         });
 
         it('should escape strategy != \'html\' if autoescape is on', function () {
