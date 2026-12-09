@@ -461,11 +461,11 @@ module.exports = function (Twig) {
                 const rawValue = value.toString();
                 let result = '';
 
-                for (let i = 0; i < rawValue.length; i++) {
-                    if (rawValue[i].match(/^[a-zA-Z0-9]$/)) {
-                        result += rawValue[i];
+                for (const char of rawValue) {
+                    if (char.match(/^[a-zA-Z0-9]$/)) {
+                        result += char;
                     } else {
-                        const charCode = rawValue.charCodeAt(i);
+                        const charCode = char.codePointAt(0);
                         result += '\\' + charCode.toString(16).toUpperCase() + ' ';
                     }
                 }
@@ -482,16 +482,16 @@ module.exports = function (Twig) {
                 const rawValue = value.toString();
                 let result = '';
 
-                for (let i = 0; i < rawValue.length; i++) {
-                    if (rawValue[i].match(/^[a-zA-Z0-9,.\-_]$/)) {
-                        result += rawValue[i];
-                    } else if (rawValue[i].match(/^[&<>"]$/)) {
-                        result += rawValue[i].replace(/&/g, '&amp;')
+                for (const char of rawValue) {
+                    if (char.match(/^[a-zA-Z0-9,.\-_]$/)) {
+                        result += char;
+                    } else if (char.match(/^[&<>"]$/)) {
+                        result += char.replace(/&/g, '&amp;')
                             .replace(/</g, '&lt;')
                             .replace(/>/g, '&gt;')
                             .replace(/"/g, '&quot;');
                     } else {
-                        const charCode = rawValue.charCodeAt(i);
+                        const charCode = char.codePointAt(0);
 
                         // The following replaces characters undefined in HTML with
                         // the hex entity for the Unicode replacement character.

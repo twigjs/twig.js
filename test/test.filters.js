@@ -481,6 +481,20 @@ describe('Twig.js Filters ->', function () {
             }).should.equal('&lt;test&gt;&amp;&lt;/test&gt;');
         });
 
+        it('should escape characters outside the BMP as one code point', function () {
+            const data = {foo: 'a\u{1F600}b'};
+            let testTemplate;
+
+            testTemplate = twig({data: 'css: {{ foo|escape("css") }}'});
+            testTemplate.render(data).should.equal('css: a\\1F600 b');
+
+            testTemplate = twig({data: 'html_attr: {{ foo|escape("html_attr") }}'});
+            testTemplate.render(data).should.equal('html_attr: a&#x1F600;b');
+
+            testTemplate = twig({data: 'js: {{ foo|escape("js") }}'});
+            testTemplate.render(data).should.equal('js: a\\uD83D\\uDE00b');
+        });
+
         it('should handle the strategy parameter', function () {
             const data = {foo: '<foo> \\&"\'.,-_?/Ķä€台北[]{}\t\r\n\b\u0080'};
             let testTemplate;
