@@ -172,7 +172,7 @@ module.exports = function (Twig) {
      */
     Twig.token.strings = ['"', '\''];
 
-    Twig.token.findStart = function (template) {
+    Twig.token.findStart = function (template, indexOf = string => template.indexOf(string)) {
         const output = {
             position: null,
             def: null
@@ -186,8 +186,8 @@ module.exports = function (Twig) {
 
         for (i = 0; i < len; i++) {
             tokenTemplate = Twig.token.definitions[i];
-            firstKeyPosition = template.indexOf(tokenTemplate.open);
-            closeKeyPosition = template.indexOf(tokenTemplate.close);
+            firstKeyPosition = indexOf(tokenTemplate.open);
+            closeKeyPosition = indexOf(tokenTemplate.close);
 
             Twig.log.trace('Twig.token.findStart: ', 'Searching for ', tokenTemplate.open, ' found at ', firstKeyPosition);
 
@@ -331,10 +331,25 @@ module.exports = function (Twig) {
         let foundToken = null;
         // The end position of the matched token.
         let end = null;
+        // The template is consumed from the front, so the next occurrence of a token's open or
+        // close string stays valid until currentPosition passes it, and a string that is not
+        // found stays not found. Searching the rest of the template again for every token made
+        // tokenizing quadratic in the template length.
+        const source = template;
+        const nextOccurrence = new Map();
+        const indexOf = function (string) {
+            let position = nextOccurrence.get(string);
+            if (position === undefined || (position >= 0 && position < currentPosition)) {
+                position = source.indexOf(string, currentPosition);
+                nextOccurrence.set(string, position);
+            }
+
+            return position < 0 ? -1 : position - currentPosition;
+        };
 
         while (template.length > 0) {
             // Find the first occurance of any token type in the template
-            foundToken = Twig.token.findStart(template);
+            foundToken = Twig.token.findStart(template, indexOf);
 
             Twig.log.trace('Twig.tokenize: ', 'Found token: ', foundToken);
 
