@@ -271,9 +271,15 @@ module.exports = function (Twig) {
                 }
 
                 if (value === ':') {
+                    // Operators in the then branch are complete, including nested ternaries
+                    while (stack.length > 0 && stack[stack.length - 1].type === Twig.expression.type.operator.binary) {
+                        output.push(stack.pop());
+                    }
+
                     // Check if this is a ternary or object key being set
-                    if (stack[stack.length - 1] && stack[stack.length - 1].value === '?') {
-                        // Continue as normal for a ternary
+                    if (stack[stack.length - 1] && stack[stack.length - 1].type === Twig.expression.type.string) {
+                        // The ternary has an else branch, drop the default one
+                        stack.pop();
                     } else {
                         // This is not a ternary so we push the token to the output where it can be handled
                         //   when the assocated object is closed.
@@ -297,6 +303,11 @@ module.exports = function (Twig) {
                     }
                 } else {
                     stack.push(operator);
+
+                    if (value === '?') {
+                        // The else branch is optional and defaults to an empty string
+                        stack.push({type: Twig.expression.type.string, value: ''});
+                    }
                 }
             },
             parse(token, stack, context) {
