@@ -163,7 +163,8 @@ module.exports = function (Twig) {
         let b;
         let c;
 
-        if (operator === '?') {
+        // Templates precompiled by older versions have no value for a missing else branch
+        if (operator === '?' && stack.length > 2) {
             c = stack.pop();
         }
 
@@ -220,13 +221,6 @@ module.exports = function (Twig) {
 
                 break;
             case '?':
-                if (a === undefined && b !== undefined) {
-                    // An extended ternary.
-                    a = b;
-                    b = c;
-                    c = undefined;
-                }
-
                 if (Twig.lib.boolval(a)) {
                     stack.push(b);
                 } else {

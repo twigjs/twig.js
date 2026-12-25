@@ -75,6 +75,41 @@ describe('Twig.js Expression Operators ->', function () {
             outputC.should.equal('');
             outputD.should.equal('text 1');
         });
+
+        it('should use the else branch when the condition is undefined', function () {
+            twig({data: '{{ a ? 0 : 16 }}'}).render().should.equal('16');
+        });
+
+        it('should default the else branch to an empty string', function () {
+            const testTemplate = twig({data: '{{ ["x", a ? 1, b ? 2]|json_encode }}'});
+
+            testTemplate.render({a: 1, b: 1}).should.equal('["x",1,2]');
+            testTemplate.render({a: 0, b: 1}).should.equal('["x","",2]');
+            testTemplate.render().should.equal('["x","",""]');
+        });
+
+        it('should support a ternary in the then branch', function () {
+            const testTemplate = twig({data: '{{ a ? b ? "x" : "y" : "z" }}'});
+
+            testTemplate.render({a: 1, b: 1}).should.equal('x');
+            testTemplate.render({a: 1, b: 0}).should.equal('y');
+            testTemplate.render({a: 0, b: 1}).should.equal('z');
+        });
+
+        it('should throw on a second else branch', function () {
+            (function () {
+                twig({rethrow: true, data: '{{ a ? 1 : 2 : 3 }}'});
+            }).should.throw(/Unexpected value before ':'/);
+        });
+
+        it('should render templates precompiled without a default else branch', function () {
+            const {tokens} = twig({data: '{{ a ? "on" }}'});
+            tokens[0].stack = tokens[0].stack.filter(({value}) => value !== '');
+            const testTemplate = twig({data: tokens, precompiled: true});
+
+            testTemplate.render({a: 1}).should.equal('on');
+            testTemplate.render({a: 0}).should.equal('');
+        });
     });
 
     describe('?? ->', function () {
