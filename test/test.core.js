@@ -392,6 +392,46 @@ describe('Twig.js Core ->', function () {
             twig({data: '{% set _context = "test" %}{{ _context._context }}'}).render().should.equal('test');
         });
 
+        it('should not mutate the passed context object on {% set %}', function () {
+            const context = {existing: 'initial'};
+
+            twig({data: '{% set someVar = "ABC" %}{% set existing = "changed" %}{% set captured %}CAP{% endset %}{{ someVar }}-{{ existing }}-{{ captured }}'})
+                .render(context)
+                .should.equal('ABC-changed-CAP');
+
+            context.should.eql({existing: 'initial'});
+            Object.prototype.hasOwnProperty.call(context, 'someVar').should.be.false();
+            Object.prototype.hasOwnProperty.call(context, 'captured').should.be.false();
+
+            twig({data: '{% if someVar is defined %}leaked{% else %}clean{% endif %}'})
+                .render(context)
+                .should.equal('clean');
+        });
+
+        it('should not mutate the passed context object on {% for %} or async render', function () {
+            const context = {count: 0};
+
+            twig({data: '{% for i in [1, 2] %}{% set count = i %}{% endfor %}{{ count }}'})
+                .render(context)
+                .should.equal('2');
+            context.should.eql({count: 0});
+
+            return twig({data: '{% set someVar = "async" %}{{ someVar }}'})
+                .renderAsync(context)
+                .then(output => {
+                    output.should.equal('async');
+                    context.should.eql({count: 0});
+                });
+        });
+
+        it('should render with a frozen context object', function () {
+            const context = Object.freeze({existing: 'initial'});
+
+            twig({data: '{% set someVar = "ABC" %}{{ existing }}-{{ someVar }}'})
+                .render(context)
+                .should.equal('initial-ABC');
+        });
+
         it('should support autoescape option', function () {
             twig({
                 autoescape: true,
