@@ -350,11 +350,18 @@ module.exports = function (Twig) {
                 });
                 template = '';
             } else {
+                const trimLeft = foundToken.def.open.length === 2 && template[foundToken.position + 2] === '~';
+
                 // Add a raw type token for anything before the start of the token
                 if (foundToken.position > 0) {
+                    let rawEnd = foundToken.position;
+                    while (trimLeft && /[ \t]/.test(template[rawEnd - 1])) {
+                        rawEnd--;
+                    }
+
                     tokens.push({
                         type: Twig.token.type.raw,
-                        value: template.slice(0, Math.max(0, foundToken.position)),
+                        value: template.slice(0, rawEnd),
                         position: {
                             start: currentPosition,
                             end: currentPosition + Math.max(0, foundToken.position)
@@ -368,18 +375,24 @@ module.exports = function (Twig) {
                 // Find the end of the token
                 end = Twig.token.findEnd(template, foundToken.def, currentPosition);
 
+                const trimRight = foundToken.def.close.length === 2 && template[end - 1] === '~';
+
                 Twig.log.trace('Twig.tokenize: ', 'Token ends at ', end);
 
                 tokens.push({
                     type: foundToken.def.type,
-                    value: template.slice(0, Math.max(0, end)).trim(),
+                    value: template.slice(trimLeft ? 1 : 0, trimRight ? end - 1 : end).trim(),
                     position: {
                         start: currentPosition - foundToken.def.open.length,
                         end: currentPosition + end + foundToken.def.close.length
                     }
                 });
 
-                if (template.slice(end + foundToken.def.close.length, end + foundToken.def.close.length + 1) === '\n') {
+                if (trimRight) {
+                    while (/[ \t]/.test(template[end + foundToken.def.close.length])) {
+                        end++;
+                    }
+                } else if (template.slice(end + foundToken.def.close.length, end + foundToken.def.close.length + 1) === '\n') {
                     switch (foundToken.def.type) {
                         case 'logic_whitespace_pre':
                         case 'logic_whitespace_post':

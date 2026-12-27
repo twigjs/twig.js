@@ -60,6 +60,17 @@ describe('Twig.js Core ->', function () {
         twig({data: '{{-"It\'s"-}}'}).render().should.equal('It\'s');
     });
 
+    it('should trim spaces and tabs but preserve newlines with ~', function () {
+        twig({data: 'a\n \t{{~ "b" ~ "c" ~}}\t \r\nd'}).render().should.equal('a\nbc\r\nd');
+        twig({data: 'a \n  {#~ comment ~#}  \nb'}).render().should.equal('a \n\nb');
+        twig({data: 'a\n  {{~ "b" -}}\n c'}).render().should.equal('a\nbc');
+        twig({data: 'a\n  {{- "b" ~}}  \nc'}).render().should.equal('ab\nc');
+    });
+
+    it('should keep the newline after a logic tag ending in ~%}', function () {
+        twig({data: '{%~ for i in [1, 2] ~%}\n    {{ i }}\n{%~ endfor ~%}\n'}).render().should.equal('\n    1\n\n    2\n\n');
+    });
+
     it('should be able to parse whitespace control output tags', function () {
         twig({data: ' {{- "test" -}}'}).render().should.equal('test');
         twig({data: ' {{- "test" -}} '}).render().should.equal('test');
