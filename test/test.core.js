@@ -509,6 +509,21 @@ describe('Twig.js Core ->', function () {
                 value: 'test'
             }).should.equal('test - ');
         });
+
+        it('should support "only" without additional variables', function () {
+            twig({id: 'included-only', data: '[{{ value }}]'});
+
+            const render = data => twig({
+                allowInlineIncludes: true,
+                rethrow: true,
+                data
+            }).render({value: 'test'});
+
+            render('{% include "included-only" %}').should.equal('[test]');
+            render('{% include "included-only" only %}').should.equal('[]');
+            render('{% include "included-only" ignore missing only %}').should.equal('[]');
+            render('{% include "included-only"\n    with {"value": "new"}\n    only %}').should.equal('[new]');
+        });
     });
 
     describe('Imports ->', function () {
