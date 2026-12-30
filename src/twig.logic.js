@@ -690,7 +690,7 @@ module.exports = function (Twig) {
              *  Format: {% extends "template.twig" %}
              */
             type: Twig.logic.type.extends_,
-            regex: /^extends\s+(.+)$/,
+            regex: /^extends(?:\s+|(?=["'([]))(.+)$/,
             next: [],
             open: true,
             compile(token) {
@@ -744,7 +744,7 @@ module.exports = function (Twig) {
              *  Format: {% use "template.twig" %}
              */
             type: Twig.logic.type.use,
-            regex: /^use\s+(.+)$/,
+            regex: /^use(?:\s+|(?=["'([]))(.+)$/,
             next: [],
             open: true,
             compile(token) {
@@ -792,7 +792,7 @@ module.exports = function (Twig) {
              *  Format: {% includes "template.twig" [with {some: 'values'} only] %}
              */
             type: Twig.logic.type.include,
-            regex: /^include\s+(.+?)(?:\s|$)(ignore missing(?:\s|$))?(?:with\s+([\S\s]+?))?(?:\s|$)(only)?$/,
+            regex: /^include(?:\s+|(?=["'([]))(.+?)(?:\s|$)(ignore missing(?:\s|$))?(?:with\s+([\S\s]+?))?(?:\s|$)(only)?$/,
             next: [],
             open: true,
             compile(token) {
@@ -1058,7 +1058,7 @@ module.exports = function (Twig) {
             * Format: {% import "template.twig" as form %}
             */
             type: Twig.logic.type.import_,
-            regex: /^import\s+(.+)\s+as\s+(\w+)$/,
+            regex: /^import(?:\s+|(?=["'([]))(.+)\s+as\s+(\w+)$/,
             next: [],
             open: true,
             compile(token) {
@@ -1110,7 +1110,7 @@ module.exports = function (Twig) {
             * Format: {% from "template.twig" import func as form %}
             */
             type: Twig.logic.type.from,
-            regex: /^from\s+(.+)\s+import\s+([a-zA-Z0-9_, ]+)$/,
+            regex: /^from(?:\s+|(?=["'([]))(.+)\s+import\s+([a-zA-Z0-9_, ]+)$/,
             next: [],
             open: true,
             compile(token) {
@@ -1185,7 +1185,7 @@ module.exports = function (Twig) {
              *  Format: {% embed "template.twig" [with {some: 'values'} only] %}
              */
             type: Twig.logic.type.embed,
-            regex: /^embed\s+(.+?)(?:\s+(ignore missing))?(?:\s+with\s+([\S\s]+?))?(?:\s+(only))?$/,
+            regex: /^embed(?:\s+|(?=["'([]))(.+?)(?:\s+(ignore missing))?(?:\s+with\s+([\S\s]+?))?(?:\s+(only))?$/,
             next: [
                 Twig.logic.type.endembed
             ],

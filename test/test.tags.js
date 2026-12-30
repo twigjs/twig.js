@@ -104,4 +104,35 @@ describe('Twig.js Tags ->', function () {
         twig({data: `{% do arr.foo("
 multiline", argument) %}`}).render().should.equal('');
     });
+
+    describe('template name without a space after the tag ->', function () {
+        before(function () {
+            twig({id: 'no-space', data: '{% block body %}{{ value }}{% endblock %}'});
+            twig({id: 'no-space-macros', data: '{% macro echo(name) %}Hello {{ name }}{% endmacro %}'});
+        });
+
+        const templates = {
+            'include with a double quoted name': ['{% include"no-space" %}', 'test'],
+            'include with a single quoted name': ['{% include\'no-space\' with {"value": "new"} only %}', 'new'],
+            'include with an expression': ['{% include("no" ~ "-space") %}', 'test'],
+            'include with a list of names': ['{% include["missing", "no-space"] %}', 'test'],
+            embed: ['{% embed"no-space" %}{% block body %}[{{ parent() }}]{% endblock %}{% endembed %}', '[test]'],
+            extends: ['{% extends"no-space" %}{% block body %}[{{ parent() }}]{% endblock %}', '[test]'],
+            use: ['{% use"no-space" %}{{ block("body") }}', 'test'],
+            import: ['{% import"no-space-macros" as macros %}{{ macros.echo(value) }}', 'Hello test'],
+            from: ['{% from"no-space-macros" import echo %}{{ echo(value) }}', 'Hello test']
+        };
+
+        for (const [name, [data, expected]] of Object.entries(templates)) {
+            it(`should support ${name}`, function () {
+                twig({allowInlineIncludes: true, rethrow: true, data}).render({value: 'test'}).should.equal(expected);
+            });
+        }
+
+        it('should not take a longer word for the tag', function () {
+            (function () {
+                twig({rethrow: true, data: '{% includes "no-space" %}'});
+            }).should.throw(/Unable to parse/);
+        });
+    });
 });
