@@ -168,6 +168,12 @@ describe('Twig.js Core ->', function () {
         twig({data: '{{ "dou\\"ble" }}'}).render().should.equal('dou"ble');
         twig({data: '{{ \'sin\\\'gle\' }}'}).render().should.equal('sin\'gle');
     });
+    it('should unescape every escaped quote in a string', function () {
+        twig({data: '{{ \'It\\\'s Bob\\\'s\' }}'}).render().should.equal('It\'s Bob\'s');
+        twig({data: '{{ "say \\"hi\\" and \\"bye\\"" }}'}).render().should.equal('say "hi" and "bye"');
+        twig({data: '{{ \'\\\'\\\'\' }}'}).render().should.equal('\'\'');
+        twig({data: '{% set x = "a \\"b\\" c" %}{{ x|length }}'}).render().should.equal('7');
+    });
     it('should be able to output strings with newlines', function () {
         twig({data: '{{ \'a\nb\rc\r\nd\' }}'}).render().should.equal('a\nb\rc\r\nd');
     });
